@@ -3,10 +3,9 @@ name: Build Desktop Installers
 on:
   push:
     branches: [main]
-  workflow_dispatch:   # also allows manual trigger from GitHub UI
+  workflow_dispatch:
 
 jobs:
-  # ── Windows .exe installer ──────────────────────────────────────────────────
   build-windows:
     runs-on: windows-latest
     steps:
@@ -16,9 +15,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: app/package-lock.json
+          node-version: '20'
 
       - name: Install dependencies
         run: npm install
@@ -35,7 +32,6 @@ jobs:
           path: app/dist/*.exe
           retention-days: 30
 
-  # ── macOS .dmg installer ────────────────────────────────────────────────────
   build-mac:
     runs-on: macos-latest
     steps:
@@ -45,9 +41,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: app/package-lock.json
+          node-version: '20'
 
       - name: Install dependencies
         run: npm install
