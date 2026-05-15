@@ -1,0 +1,46 @@
+{
+  "name": "qr-manager",
+  "version": "2.0.0",
+  "description": "QR Manager — Influencer Campaign Tool with click tracking",
+  "main": "main.js",
+  "scripts": {
+    "start":     "electron .",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:all": "electron-builder --win --mac"
+  },
+  "dependencies": {
+    "electron-store": "^8.1.0",
+    "jimp":           "^0.22.12",
+    "jsqr":           "^1.4.0",
+    "qrcode":         "^1.5.3"
+  },
+  "devDependencies": {
+    "electron":         "^28.3.3",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId":       "com.internal.qr-manager",
+    "productName": "QR Manager",
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js", "preload.js", "src/**/*",
+      "node_modules/**/*", "assets/**/*"
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.productivity"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "QR Manager"
+    }
+  }
+}

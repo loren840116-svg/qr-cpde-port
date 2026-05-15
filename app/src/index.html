@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="mac-drag"></div>
+  <div class="logo-mark">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <rect x="2"  y="2"  width="8" height="8" rx="1.2" fill="#000"/>
+      <rect x="12" y="2"  width="8" height="8" rx="1.2" fill="#000"/>
+      <rect x="2"  y="12" width="8" height="8" rx="1.2" fill="#000"/>
+      <rect x="3.5" y="3.5"   width="5" height="5" rx=".6" fill="#f5a623"/>
+      <rect x="13.5" y="3.5"  width="5" height="5" rx=".6" fill="#f5a623"/>
+      <rect x="3.5" y="13.5"  width="5" height="5" rx=".6" fill="#f5a623"/>
+      <rect x="13"  y="13"    width="3.5" height="3.5" fill="#000"/>
+      <rect x="17.5" y="13"   width="2.5" height="2.5" fill="#000"/>
+      <rect x="13"  y="17.5"  width="2.5" height="2.5" fill="#000"/>
+      <rect x="17.5" y="17.5" width="2.5" height="2.5" fill="#000"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>QR Manager</h1>
+    <span>INFLUENCER CAMPAIGN TOOL</span>
+  </div>
+  <div class="header-right">
+    <div id="server-pill" class="pill"></div>
+    <button class="btn btn-icon" title="Settings" onclick="openSettings()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('generate')">⬛&nbsp; Generate</button>
+  <button class="tab-btn"        onclick="switchTab('verify')">🔍&nbsp; Verify &amp; Sync</button>
+  <button class="tab-btn"        onclick="switchTab('analytics')">📊&nbsp; Analytics</button>
+</div>
+
+<!-- ═══ GENERATE ═══ -->
+<div class="panel active" id="panel-generate">
+  <div class="gen-grid">
+    <div>
+      <div class="card">
+        <div class="card-label">QR Code Settings</div>
+        <div class="field">
+          <label>Destination URL</label>
+          <input type="url" id="gen-url" placeholder="https://client.com/creator-handle" oninput="onUrlInput()">
+        </div>
+        <div class="color-row">
+          <div class="field mb0"><label>QR Color</label><input type="color" id="qr-dark"  value="#000000"></div>
+          <div class="field mb0"><label>Background</label><input type="color" id="qr-light" value="#ffffff"></div>
+          <div class="field mb0"><label>Logo BG</label><input type="color" id="logo-bg"   value="#ffffff"></div>
+        </div>
+        <div class="field">
+          <label>Client Logo <span class="label-hint">(optional)</span></label>
+          <div class="logo-drop" id="logo-drop">
+            <div id="logo-drop-inner">
+              <div class="drop-icon">🖼</div>
+              <div class="drop-text">Click to upload logo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tracking section -->
+        <div class="tracking-box" id="tracking-box">
+          <div class="tracking-header">
+            <label class="toggle-label">
+              <input type="checkbox" id="enable-tracking" onchange="onTrackingToggle()">
+              <span>Enable click tracking</span>
+            </label>
+            <span class="badge badge-idle" id="server-status-badge">No server configured</span>
+          </div>
+          <div id="tracking-url-preview" class="tracking-url hidden">
+            <span class="field-hint">QR will point to:</span>
+            <span class="mono tracking-url-text" id="tracking-url-text"></span>
+          </div>
+        </div>
+
+        <div class="btn-row mt4">
+          <button class="btn btn-primary btn-flex" onclick="generateQR()">Generate QR Code</button>
+          <button class="btn btn-secondary"        onclick="clearLogo()">✕ Logo</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Preview</div>
+      <div class="gen-preview-wrap">
+        <div class="gen-placeholder" id="gen-placeholder">Enter a URL and click Generate →</div>
+        <div class="hidden" id="preview-wrap">
+          <div class="preview-box"><canvas id="qr-canvas" width="300" height="300"></canvas></div>
+        </div>
+        <button class="btn btn-primary w100 hidden" id="dl-btn" onclick="downloadQR()">⬇&nbsp; Save PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VERIFY & SYNC ═══ -->
+<div class="panel" id="panel-verify">
+  <div class="card">
+    <div class="card-label">Upload QR Codes to Verify</div>
+    <div class="dropzone" id="dropzone" onclick="pickFiles()">
+      <div class="dropzone-icon">📂</div>
+      <h3>Click to Select QR Code Images</h3>
+      <p>PNG, JPG supported &nbsp;·&nbsp; Multiple files OK</p>
+    </div>
+  </div>
+  <div class="hidden" id="results-section">
+    <div class="card">
+      <div class="card-row-header">
+        <div class="card-label mb0">Results</div>
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-sm" onclick="clearResults()">✕ Clear</button>
+          <button class="btn btn-primary  btn-sm" id="sync-all-btn" onclick="syncAll()">↑ Sync All to Trello</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>QR</th><th>File</th><th>Decoded URL</th><th>Resolved URL</th>
+              <th>Client</th><th>Creator</th><th>Board</th><th>Card</th>
+              <th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ANALYTICS ═══ -->
+<div class="panel" id="panel-analytics">
+  <!-- Summary cards -->
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat-card"><div class="stat-value" id="stat-total-links">—</div><div class="stat-label">Tracked Links</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-total-clicks">—</div><div class="stat-label">Total Clicks</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-today">—</div><div class="stat-label">Clicks Today</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-week">—</div><div class="stat-label">This Week</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-row-header">
+      <div class="card-label mb0">Click-Through Rates by Creator</div>
+      <button class="btn btn-secondary btn-sm" onclick="loadAnalytics()">↺ Refresh</button>
+    </div>
+
+    <div id="analytics-empty" class="analytics-empty hidden">
+      <div style="font-size:32px;margin-bottom:12px">📊</div>
+      <div>No tracked links yet.</div>
+      <div class="field-hint mt4">Generate a QR code with tracking enabled to start collecting data.</div>
+    </div>
+
+    <div id="analytics-no-server" class="analytics-empty">
+      <div style="font-size:32px;margin-bottom:12px">🔌</div>
+      <div>Tracking server not configured.</div>
+      <div class="field-hint mt4">Go to <a href="#" onclick="openSettings()">Settings</a> and enter your server URL and API key.</div>
+    </div>
+
+    <div class="table-wrap hidden" id="analytics-table-wrap">
+      <table id="analytics-table">
+        <thead>
+          <tr>
+            <th>Creator</th><th>Client</th><th>Target URL</th>
+            <th>Total Clicks</th><th>Last 7 Days</th><th>Last Click</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="analytics-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SETTINGS MODAL ═══ -->
+<div class="modal-overlay hidden" id="settings-overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Settings</h2>
+      <button class="btn btn-icon" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section-label">Trello</div>
+      <div class="field">
+        <label>API Key</label>
+        <input type="text" id="s-trello-key" autocomplete="off">
+        <div class="field-hint"><a href="#" onclick="extLink('https://trello.com/app-key')">trello.com/app-key</a></div>
+      </div>
+      <div class="field">
+        <label>Token</label>
+        <input type="text" id="s-trello-token" autocomplete="off">
+        <div class="field-hint"><a href="#" id="gen-token-link">Generate token →</a></div>
+      </div>
+
+      <div class="settings-section-label" style="margin-top:18px">Tracking Server</div>
+      <div class="field">
+        <label>Server URL</label>
+        <input type="text" id="s-server-url" placeholder="https://your-app.railway.app" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>API Key</label>
+        <input type="text" id="s-server-key" placeholder="your-secret-api-key" autocomplete="off">
+      </div>
+
+      <div class="btn-row mt8">
+        <button class="btn btn-primary btn-flex" onclick="saveSettings()">Save Settings</button>
+        <button class="btn btn-secondary"        onclick="testConnections()">Test All</button>
+      </div>
+      <div class="settings-status" id="settings-status"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="../node_modules/qrcode/build/qrcode.min.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
